@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-carbon: #07080b;
+  --color-navy: #0b132b;
+  --color-panel: #101524;
+  --color-ferrari: #e10600;
+  --color-bull-yellow: #ffd100;
+  --color-bull-cobalt: #1d4ed8;
+  --color-titanium: #e2e8f0;
+}
+
+@layer base {
+  html {
+    background-color: #07080b;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #07080b;
+    overflow-x: clip;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #ffd100;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-institution {
+  font-family: "Chakra Petch", var(--font-display), system-ui, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle carbon-fiber micro-weave background for non-WebGL architectural surfaces */
+.bg-carbon-weave {
+  background-color: #07080b;
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.024) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(255, 255, 255, 0.024) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.024) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(255, 255, 255, 0.024) 25%, #07080b 25%);
+  background-position: 8px 0, 8px 0, 0 0, 0 0;
+  background-size: 16px 16px;
+}
+
+/* Architectural hairline grid */
+.bg-telemetry-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Magnetic button metallic sheen + directional border trace */
+.magnetic-cta .magnetic-sheen {
+  opacity: 0;
+  background: radial-gradient(
+    140px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 209, 0, 0.08) 42%,
+    transparent 72%
+  );
+  transition: opacity 240ms ease;
+}
+
+.magnetic-cta:hover .magnetic-sheen {
+  opacity: 1;
+}
+
+.magnetic-cta .magnetic-trace::before,
+.magnetic-cta .magnetic-trace::after {
+  content: "";
+  position: absolute;
+  height: 1.5px;
+  width: 100%;
+  left: 0;
+  transform: scaleX(0);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.magnetic-cta .magnetic-trace::before {
+  top: 0;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #e10600, #ffd100);
+}
+
+.magnetic-cta .magnetic-trace::after {
+  bottom: 0;
+  transform-origin: right center;
+  background: linear-gradient(90deg, #2563eb, #e2e8f0);
+}
+
+.magnetic-cta:hover .magnetic-trace::before,
+.magnetic-cta:hover .magnetic-trace::after {
+  transform: scaleX(1);
+}
+
+/* Navbar directional racing-line underline trace */
+.nav-link-trace {
+  position: relative;
+}
+
+.nav-link-trace::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 2px;
+  background: linear-gradient(90deg, #e10600 0%, #ffd100 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-trace:hover::after,
+.nav-link-trace[aria-expanded="true"]::after {
+  transform: scaleX(1);
+}
+
+/* Cursor-sensitive metallic specular reflection for event posters */
+.poster-sheen {
+  background: radial-gradient(
+    260px circle at var(--px, 50%) var(--py, 35%),
+    rgba(255, 255, 255, 0.22),
+    rgba(226, 232, 240, 0.08) 38%,
+    transparent 70%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

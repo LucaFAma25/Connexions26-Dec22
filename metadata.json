@@ -1,0 +1,8 @@
+{
+  "name": "CONNEXIONS ’26 — Luca Fama",
+  "description": "Official interactive motorsport-inspired portal for CONNEXIONS ’26, the intra-departmental fest by Luca Fama, Department of B.Com Accounting & Finance, DG Vaishnav College, on 22 December 2026.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
