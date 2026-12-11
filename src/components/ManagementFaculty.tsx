@@ -19,7 +19,7 @@ function ProfileCard({
   return (
     <article
       data-faculty-card="true"
-      className="group relative overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B0C0F] px-6 py-8 sm:py-9 transition-colors duration-300 hover:border-white/25"
+      className="group relative h-full flex flex-col justify-center overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B0C0F] px-6 py-7 sm:py-8 transition-colors duration-300 hover:border-white/25"
       style={{ perspective: '900px' }}
     >
       {/* 6 Independent 3D Vertical Strips (slices portrait when photoUrl exists, or brushed carbon planes) */}
@@ -94,10 +94,22 @@ function ProfileCard({
         </h3>
         <p
           data-kinetic-role="true"
-          className="mt-2 text-sm sm:text-[0.95rem] font-normal text-neutral-400"
+          className={
+            profile.italicDesignation
+              ? 'mt-1.5 text-base sm:text-[1.1rem] italic font-medium tracking-[0.02em] text-[#E8D258]'
+              : 'mt-2 text-sm sm:text-[0.95rem] font-normal text-neutral-400'
+          }
         >
           {profile.designation}
         </p>
+        {profile.departmentLine && (
+          <p
+            data-kinetic-dept="true"
+            className="mt-1.5 text-xs sm:text-[0.92rem] font-normal tracking-[0.01em] text-neutral-200 leading-snug"
+          >
+            {profile.departmentLine}
+          </p>
+        )}
       </div>
     </article>
   );
@@ -126,6 +138,7 @@ export function ManagementFaculty() {
         const strips = Array.from(card.querySelectorAll<HTMLElement>('[data-strip-3d]'));
         const nameEl = card.querySelector<HTMLElement>('[data-kinetic-name]');
         const roleEl = card.querySelector<HTMLElement>('[data-kinetic-role]');
+        const deptEl = card.querySelector<HTMLElement>('[data-kinetic-dept]');
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -162,6 +175,15 @@ export function ManagementFaculty() {
             { y: 10, opacity: 0.1 },
             { y: 0, opacity: 1, ease: 'power2.out', duration: 0.45 },
             0.22,
+          );
+        }
+
+        if (deptEl) {
+          tl.fromTo(
+            deptEl,
+            { y: 8, opacity: 0.1 },
+            { y: 0, opacity: 1, ease: 'power2.out', duration: 0.45 },
+            0.28,
           );
         }
       });

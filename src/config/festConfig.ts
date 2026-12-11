@@ -53,6 +53,10 @@ export interface FacultyProfile {
   group: 'leadership' | 'faculty';
   name: string;
   designation: string;
+  /** Optional italic gold emphasis for designation (e.g. Head-i/c) */
+  italicDesignation?: boolean;
+  /** Optional third-line department text rendered directly beneath designation */
+  departmentLine?: string;
   department: string;
   citation: string;
   /** Leave empty string "" for text-only card layout. */
@@ -500,7 +504,9 @@ export const FEST_CONFIG = {
       indexLabel: '01',
       group: 'leadership',
       name: 'Dr. D. Jayaprakash',
-      designation: 'Head of the Department i/c',
+      designation: 'Head-i/c',
+      italicDesignation: true,
+      departmentLine: 'Dept. Of B.Com Accounting and Finance',
       department: 'Department of B.Com Accounting & Finance',
       citation: '',
       photoUrl: '',
