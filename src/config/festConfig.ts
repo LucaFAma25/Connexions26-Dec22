@@ -65,7 +65,7 @@ export interface FacultyProfile {
 
 export interface TunnelAsset {
   id: string;
-  kind: 'livery' | 'rulebook' | 'poster';
+  kind: 'livery' | 'rulebook' | 'poster' | 'iconic';
   label: string;
   subtitle: string;
   imageUrl: string | null;
@@ -555,10 +555,18 @@ export const FEST_CONFIG = {
 
   /**
    * Hyperspace Tunnel 3D Floating Planes
-   * Uses the real extracted Rulebook page images (pages 2–19, omitting Page 1's old date)
-   * interwoven with Ferrari and Red Bull livery photography.
+   * Interweaves iconic Formula 1 archive photographs, Ferrari & Red Bull liveries,
+   * and the real extracted Rulebook page images (pages 2–19).
    */
   tunnelAssets: [
+    {
+      id: 'tn-f1-senna',
+      kind: 'iconic',
+      label: 'AYRTON SENNA',
+      subtitle: 'BRAZILIAN GP · ICONIC PODIUM',
+      imageUrl: '/assets/aistudio/___4__a0c5c476.jpeg',
+      accent: 'ferrari',
+    },
     {
       id: 'tn-ferrari-1',
       kind: 'livery',
@@ -575,6 +583,14 @@ export const FEST_CONFIG = {
       imageUrl: '/assets/rulebook/page-02.jpg',
       accent: 'ferrari',
       pageCode: 'P.02',
+    },
+    {
+      id: 'tn-f1-podium',
+      kind: 'iconic',
+      label: 'PODIUM LEGENDS',
+      subtitle: 'FERRARI × RED BULL × MERCEDES',
+      imageUrl: '/assets/aistudio/_____5f79e6dd.jpeg',
+      accent: 'ferrari',
     },
     {
       id: 'tn-rb-p03',
@@ -603,6 +619,14 @@ export const FEST_CONFIG = {
       pageCode: 'P.04',
     },
     {
+      id: 'tn-f1-ricciardo',
+      kind: 'iconic',
+      label: 'THE SHOEY',
+      subtitle: 'DANIEL RICCIARDO · RED BULL RACING',
+      imageUrl: '/assets/aistudio/___6__4b8891d7.jpeg',
+      accent: 'bull',
+    },
+    {
       id: 'tn-rb-p05',
       kind: 'rulebook',
       label: 'DRIVERS DUEL RULES',
@@ -628,6 +652,14 @@ export const FEST_CONFIG = {
       imageUrl: '/assets/rulebook/page-07.jpg',
       accent: 'bull',
       pageCode: 'P.07',
+    },
+    {
+      id: 'tn-f1-calderon',
+      kind: 'iconic',
+      label: 'TATIANA CALDERÓN',
+      subtitle: 'F1 PIONEER · COCKPIT ARCHIVE',
+      imageUrl: '/assets/aistudio/Tatiana_Calderon_2cf946d7.jpeg',
+      accent: 'bull',
     },
     {
       id: 'tn-rb-p08',
@@ -665,6 +697,14 @@ export const FEST_CONFIG = {
       pageCode: 'P.10',
     },
     {
+      id: 'tn-f1-amati',
+      kind: 'iconic',
+      label: 'GIOVANNA AMATI',
+      subtitle: 'ITALIA · 35MM PADDOCK ARCHIVE',
+      imageUrl: '/assets/aistudio/Donne_Al_Volante_-_Italy_Segreta_da228442.jpeg',
+      accent: 'chrome',
+    },
+    {
       id: 'tn-rb-p11',
       kind: 'rulebook',
       label: 'THE LAST LAP RULES',
@@ -698,6 +738,14 @@ export const FEST_CONFIG = {
       subtitle: 'AERO PACKAGE · RB-26',
       imageUrl: '/src/assets/images/livery_redbull_navy_1796918448253.jpg',
       accent: 'bull',
+    },
+    {
+      id: 'tn-f1-defilippis',
+      kind: 'iconic',
+      label: 'MARIA TERESA DE FILIPPIS',
+      subtitle: 'FIRST WOMAN IN F1 · MASERATI #38',
+      imageUrl: '/assets/aistudio/women_maria_teresa_de_filippis_maserati_cde3ba09.jpeg',
+      accent: 'chrome',
     },
     {
       id: 'tn-rb-p14',
@@ -752,6 +800,14 @@ export const FEST_CONFIG = {
       imageUrl: '/assets/rulebook/page-19.jpg',
       accent: 'bull',
       pageCode: 'P.19',
+    },
+    {
+      id: 'tn-f1-finale-ferrari',
+      kind: 'iconic',
+      label: 'GRAND PRIX · FERRARI V12',
+      subtitle: 'ICONIC COCKPIT FINALE · 1966 ARCHIVE',
+      imageUrl: '/assets/aistudio/___7__453184ff.jpeg',
+      accent: 'ferrari',
     },
   ] as TunnelAsset[],
 };

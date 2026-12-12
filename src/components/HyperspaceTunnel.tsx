@@ -94,6 +94,7 @@ export function HyperspaceTunnel() {
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
+      preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -130,39 +131,30 @@ export function HyperspaceTunnel() {
     });
     disposables.push(ringMatRed, ringMatBlue);
 
-    const tunnelLength = 104;
-    for (let r = 0; r < 18; r++) {
+    const tunnelLength = 124;
+    for (let r = 0; r < 22; r++) {
       const ring = new THREE.Mesh(ringGeo, r % 2 === 0 ? ringMatRed : ringMatBlue);
-      ring.position.z = 2 - r * (tunnelLength / 18);
+      ring.position.z = 2 - r * (tunnelLength / 22);
       scene.add(ring);
     }
 
-    // Floating 3D textured planes (Ferrari liveries, Red Bull liveries, posters, rulebook plates)
+    // Floating 3D textured planes (Iconic F1 photography, Ferrari & Red Bull liveries, posters, rulebook plates)
     const assets = FEST_CONFIG.tunnelAssets;
-    const planeMeshes: Array<{ mesh: THREE.Mesh; baseAngle: number; radius: number }> = [];
+    const planeMeshes: Array<{
+      mesh: THREE.Mesh;
+      baseAngle: number;
+      radius: number;
+      isFinal: boolean;
+    }> = [];
 
     assets.forEach((asset, idx) => {
+      const isFinal = idx === assets.length - 1;
       const isLandscape = asset.kind === 'livery';
-      const geo = new THREE.PlaneGeometry(isLandscape ? 5.2 : 3.2, isLandscape ? 3.0 : 4.25, 8, 8);
+      const isIconic = asset.kind === 'iconic';
+      const baseW = isLandscape ? 5.2 : isFinal ? 4.0 : 3.2;
+      const baseH = isLandscape ? 3.0 : isFinal ? 5.0 : isIconic ? 4.8 : 4.25;
+      const geo = new THREE.PlaneGeometry(baseW, baseH, 8, 8);
       disposables.push(geo);
-
-      let tex: THREE.Texture;
-      if (asset.imageUrl) {
-        tex = textureLoader.load(asset.imageUrl);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-      } else {
-        const plateCanvas = createRulebookPlateCanvas(
-          asset.pageCode || `P.0${idx + 1}`,
-          asset.label,
-          asset.subtitle,
-          asset.accent,
-        );
-        tex = new THREE.CanvasTexture(plateCanvas);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-      }
-      disposables.push(tex);
 
       const borderHex =
         asset.accent === 'ferrari'
@@ -178,7 +170,7 @@ export function HyperspaceTunnel() {
         side: THREE.DoubleSide,
         depthWrite: false,
         uniforms: {
-          uMap: { value: tex },
+          uMap: { value: null },
           uBorderColor: { value: new THREE.Color(borderHex) },
           uVelocity: { value: 0 },
         },
@@ -188,20 +180,56 @@ export function HyperspaceTunnel() {
 
       const mesh = new THREE.Mesh(geo, mat);
 
-      // Arrange helically around the flight corridor so the user physically flies between them
-      const baseAngle = idx * 1.18 + (idx % 2 === 0 ? 0.35 : -0.35);
-      const radius = 4.15 + (idx % 3) * 0.55;
-      const zPos = -4 - (idx / assets.length) * (tunnelLength - 10);
+      let tex: THREE.Texture;
+      if (asset.imageUrl) {
+        tex = textureLoader.load(asset.imageUrl, (loaded) => {
+          if (cancelled) return;
+          const img = loaded.image as HTMLImageElement | undefined;
+          if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+            const natAspect = img.naturalWidth / img.naturalHeight;
+            const targetH = isLandscape ? 3.0 : isIconic ? 4.8 : 4.25;
+            const targetW = THREE.MathUtils.clamp(targetH * natAspect, 2.35, 5.4);
+            mesh.scale.set(targetW / baseW, targetH / baseH, 1);
+          }
+          renderer.render(scene, camera);
+        });
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      } else {
+        const plateCanvas = createRulebookPlateCanvas(
+          asset.pageCode || `P.0${idx + 1}`,
+          asset.label,
+          asset.subtitle,
+          asset.accent,
+        );
+        tex = new THREE.CanvasTexture(plateCanvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      }
+      mat.uniforms.uMap.value = tex;
+      disposables.push(tex);
 
-      mesh.position.set(
-        Math.cos(baseAngle) * radius,
-        Math.sin(baseAngle) * radius * 0.64,
-        zPos,
-      );
-      // Angle slightly inward toward the tunnel centerline so every plane reads crisply on approach
-      mesh.lookAt(0, 0, zPos + 10);
+      // Arrange helically around the flight corridor, with the final iconic image centered as the tunnel exit centerpiece
+      const baseAngle = idx * 1.18 + (idx % 2 === 0 ? 0.35 : -0.35);
+      const radius = isFinal ? 0 : isIconic ? 3.85 : 4.15 + (idx % 3) * 0.55;
+      const zPos = isFinal
+        ? -(tunnelLength - 9)
+        : -4 - (idx / Math.max(assets.length - 1, 1)) * (tunnelLength - 18);
+
+      if (isFinal) {
+        mesh.position.set(0, 0, zPos);
+        mesh.lookAt(0, 0, zPos + 14);
+      } else {
+        mesh.position.set(
+          Math.cos(baseAngle) * radius,
+          Math.sin(baseAngle) * radius * 0.64,
+          zPos,
+        );
+        // Angle slightly inward toward the tunnel centerline so every plane reads crisply on approach
+        mesh.lookAt(0, 0, zPos + 10);
+      }
       scene.add(mesh);
-      planeMeshes.push({ mesh, baseAngle, radius });
+      planeMeshes.push({ mesh, baseAngle, radius, isFinal });
     });
 
     // Instanced Ferrari crimson & Red Bull cobalt/yellow speed trails
@@ -255,12 +283,19 @@ export function HyperspaceTunnel() {
     updateScrollTarget();
     window.addEventListener('scroll', updateScrollTarget, { passive: true });
 
+    let lastW = width;
+    let lastH = height;
     const resizeObserver = new ResizeObserver(() => {
+      if (cancelled) return;
       const w = mount.clientWidth || window.innerWidth;
       const h = mount.clientHeight || window.innerHeight;
+      if (w === lastW && h === lastH) return;
+      lastW = w;
+      lastH = h;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
+      renderer.render(scene, camera);
     });
     resizeObserver.observe(mount);
 
@@ -287,20 +322,22 @@ export function HyperspaceTunnel() {
     const tick = () => {
       if (cancelled || !isVisible) return;
       const now = performance.now();
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      const rawDt = Math.max(0.001, (now - lastTime) / 1000);
+      const dt = Math.min(0.05, rawDt);
+      const progressDt = Math.min(0.25, rawDt);
       lastTime = now;
 
       const prevP = smoothProgress;
       smoothProgress = THREE.MathUtils.lerp(
         smoothProgress,
         targetProgress,
-        1 - Math.exp(-7.5 * dt),
+        1 - Math.exp(-11.5 * progressDt),
       );
-      const rawVel = (smoothProgress - prevP) / dt;
+      const rawVel = (smoothProgress - prevP) / Math.max(progressDt, 0.016);
       smoothVelocity = THREE.MathUtils.lerp(
         smoothVelocity,
-        THREE.MathUtils.clamp(rawVel * 4.5, -2.5, 2.5),
-        1 - Math.exp(-9 * dt),
+        THREE.MathUtils.clamp(rawVel * 4.2, -2.5, 2.5),
+        1 - Math.exp(-9 * progressDt),
       );
 
       // Ease acceleration in the middle of the tunnel and smoothly decelerate into the Event Carousel
@@ -329,7 +366,9 @@ export function HyperspaceTunnel() {
       const t = now * 0.00035;
       for (let i = 0; i < planeMeshes.length; i++) {
         const p = planeMeshes[i];
-        p.mesh.position.y = Math.sin(p.baseAngle + t * 0.35) * p.radius * 0.72;
+        p.mesh.position.y = p.isFinal
+          ? Math.sin(t * 1.6) * 0.14
+          : Math.sin(p.baseAngle + t * 0.35) * p.radius * 0.72;
       }
 
       // Update speed trail streak lengths based on scroll velocity
@@ -406,7 +445,10 @@ export function HyperspaceTunnel() {
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {FEST_CONFIG.tunnelAssets.slice(0, 8).map((asset) => (
+            {FEST_CONFIG.tunnelAssets
+              .filter((a) => a.kind === 'iconic' || a.kind === 'livery')
+              .slice(0, 8)
+              .map((asset) => (
               <div
                 key={asset.id}
                 className="border border-white/15 bg-[#0C1120] overflow-hidden"
@@ -417,7 +459,7 @@ export function HyperspaceTunnel() {
                     alt={asset.label}
                     referrerPolicy="no-referrer"
                     loading="lazy"
-                    className="w-full h-48 object-cover"
+                    className="w-full h-56 object-cover object-top"
                   />
                 ) : (
                   <div className="w-full h-48 bg-[#0B132B] flex flex-col justify-between p-4 border-b border-white/10">
@@ -493,7 +535,7 @@ export function HyperspaceTunnel() {
         {/* Bottom Scroll Deceleration Indicator */}
         <div className="pointer-events-none absolute inset-x-0 bottom-8 z-30 max-w-7xl mx-auto px-6">
           <div className="flex items-center justify-between text-xs font-mono-tabular tracking-[0.2em] text-slate-400 mb-2">
-            <span>LIVERIES &amp; RULEBOOK PLATES</span>
+            <span>ICONIC F1 ARCHIVE · LIVERIES &amp; RULEBOOK PLATES</span>
             <span>DECELERATING TO EVENT RING</span>
           </div>
           <div className="h-[2px] w-full bg-white/10 overflow-hidden">
