@@ -118,9 +118,9 @@ export function AgenticRaceSchedule() {
     };
   }, [rowTitles, runAgenticBuild, slots.length, totalDurationMs]);
 
-  // Clicking any row snaps the robotic cursor to that row with a tactile click pulse + text re-decode
+  // Clicking/tapping any row snaps the robotic cursor to that row with a tactile click pulse + text re-decode
   const handleInspectRow = useCallback(
-    (rowIdx: number, e: React.MouseEvent<HTMLTableRowElement>) => {
+    (rowIdx: number, e: React.MouseEvent<HTMLElement>) => {
       if (runningRef.current) return;
       const box = consoleRef.current?.getBoundingClientRect();
       if (!box || box.width <= 0 || box.height <= 0) return;
@@ -190,7 +190,7 @@ export function AgenticRaceSchedule() {
       data-testid="section-schedule"
       data-morph-phase={morphPhaseLabel}
       data-agentic-phase={snapshot.phase}
-      className="relative py-24 sm:py-32 px-6 overflow-hidden"
+      className="relative py-20 sm:py-32 px-3.5 sm:px-6 overflow-hidden"
     >
       {/* Preserved Bidirectional Scroll Particle Morph Canvas */}
       <RaceScheduleParticleMorph
@@ -278,7 +278,7 @@ export function AgenticRaceSchedule() {
           </svg>
 
           {/* Integrated Robotic Agent Command Execution Header */}
-          <div className="relative z-10 px-5 py-3 border-b border-white/10 bg-[#0D1322]/95 flex flex-wrap items-center justify-between gap-3 font-mono-tabular text-[11px] tracking-[0.14em]">
+          <div className="relative z-10 px-3.5 sm:px-5 py-3 border-b border-white/10 bg-[#0D1322]/95 flex flex-wrap items-center justify-between gap-2 sm:gap-3 font-mono-tabular text-[10px] sm:text-[11px] tracking-[0.12em] sm:tracking-[0.14em]">
             <div className="flex items-center gap-2.5 min-w-0">
               <span
                 className={`inline-block w-2 h-2 shrink-0 ${
@@ -305,10 +305,137 @@ export function AgenticRaceSchedule() {
             </div>
           </div>
 
-          {/* Official 10-Row Race Schedule Table with Per-Row Robotic Click & Glyph Decode */}
-          <div className="relative z-10 overflow-x-auto">
+          {/* Mobile (<768px): Zero-Horizontal-Scroll Stacked Telemetry Schedule */}
+          <div
+            data-testid="mobile-schedule-list"
+            className="relative z-10 md:hidden divide-y divide-white/[0.09]"
+            role="list"
+            aria-label="CONNEXIONS 26 Official Race Schedule"
+          >
+            {slots.map((slot, idx) => {
+              const baseRowP = snapshot.rowProgress[idx] ?? 1;
+              const isInspectingThis = inspectState?.rowIndex === idx;
+              const effectiveP = isInspectingThis
+                ? Math.max(0.12, inspectState.progress)
+                : baseRowP;
+
+              const isBeingBuilt =
+                (snapshot.phase === 'building' && snapshot.activeRowIndex === idx) ||
+                isInspectingThis;
+              const isRevealed = effectiveP > 0.01;
+              const isScrollFocus =
+                snapshot.phase === 'complete' && !inspectState && idx === activeScrollRowIndex;
+
+              const categoryText = isRevealed
+                ? scrambleDecodeText(slot.category, effectiveP, idx * 3 + 1)
+                : '';
+              const titleText = isRevealed
+                ? scrambleDecodeText(slot.eventTitle, effectiveP, idx * 3 + 2)
+                : '';
+              const venueText = isRevealed
+                ? scrambleDecodeText(slot.venue, effectiveP, idx * 3 + 3)
+                : '';
+              const timeText = isRevealed
+                ? scrambleDecodeText(slot.time, effectiveP, idx * 3 + 4)
+                : '';
+
+              const rowBg = isBeingBuilt
+                ? 'bg-[#171E35]/95'
+                : slot.variant === 'title'
+                  ? 'bg-[#210B0D]/86'
+                  : slot.variant === 'valedictory'
+                    ? 'bg-[#1D1608]/86'
+                    : isScrollFocus
+                      ? 'bg-[#111728]/88'
+                      : 'bg-[#090C12]/78 active:bg-[#10182C]/85';
+
+              return (
+                <div
+                  key={`mobile-${slot.eventTitle}-${idx}`}
+                  role="listitem"
+                  data-schedule-row-mobile="true"
+                  data-row-locked={effectiveP >= 0.99 ? 'true' : 'false'}
+                  onClick={(e) => handleInspectRow(idx, e)}
+                  style={{
+                    opacity: isRevealed ? Math.min(1, 0.25 + effectiveP * 0.75) : 0.1,
+                    transform: isRevealed
+                      ? `translate3d(${((1 - Math.min(1, effectiveP * 1.4)) * -8).toFixed(1)}px, 0, 0)`
+                      : 'translate3d(-10px, 0, 0)',
+                  }}
+                  className={`relative px-3.5 py-3.5 ${rowBg} transition-colors duration-150 cursor-pointer ${
+                    isBeingBuilt
+                      ? 'shadow-[inset_3px_0_0_#FFD100,inset_0_0_20px_rgba(225,6,0,0.22)]'
+                      : isScrollFocus
+                        ? 'shadow-[inset_3px_0_0_#E10600]'
+                        : 'shadow-[inset_3px_0_0_transparent]'
+                  }`}
+                >
+                  {/* Top Row: Event Name + Category */}
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <span
+                      className={`font-mono-tabular text-[0.95rem] font-bold tracking-[0.04em] leading-snug ${
+                        isBeingBuilt ? 'text-[#FFD100]' : 'text-white'
+                      }`}
+                    >
+                      {titleText || '··········'}
+                    </span>
+
+                    <span className="shrink-0">
+                      {slot.variant === 'title' ? (
+                        <span className="inline-flex items-center gap-1.5 text-[#E10600] font-mono-tabular text-[11px] font-semibold tracking-[0.08em]">
+                          <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{categoryText || '······'}</span>
+                        </span>
+                      ) : slot.variant === 'online' ? (
+                        <span className="inline-flex items-center gap-1.5 text-slate-300 font-mono-tabular text-[11px]">
+                          <Globe className="w-3.5 h-3.5 shrink-0 text-[#38BDF8]" aria-hidden="true" />
+                          <span>{categoryText || '······'}</span>
+                        </span>
+                      ) : slot.variant === 'valedictory' ? (
+                        <span className="inline-flex items-center gap-1.5 text-[#F5C400] font-mono-tabular text-[11px] font-semibold tracking-[0.08em]">
+                          <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{categoryText || '······'}</span>
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 font-mono-tabular text-[11px] tracking-[0.05em]">
+                          {categoryText || '······'}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+
+                  {/* Bottom Row: Venue + Timing (side-by-side, wraps gracefully on ultra-narrow screens) */}
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-mono-tabular transition-colors ${
+                        isBeingBuilt
+                          ? 'border-[#FFD100]/60 bg-[#1B2542] text-white'
+                          : 'border-white/10 bg-[#12161E]/90 text-slate-200'
+                      }`}
+                    >
+                      <MapPin className="w-3.5 h-3.5 shrink-0 text-[#14B8A6]" aria-hidden="true" />
+                      <span>{venueText || '······'}</span>
+                    </span>
+
+                    <span className="inline-flex items-center gap-1.5 font-mono-tabular text-xs text-slate-200">
+                      <Clock
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          isBeingBuilt ? 'text-[#E10600]' : 'text-[#F5C400]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{timeText || '········'}</span>
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop / Tablet (>=768px): Official 4-Column Race Schedule Table */}
+          <div className="relative z-10 hidden md:block">
             <table
-              className="w-full min-w-[700px] text-left border-collapse"
+              className="w-full text-left border-collapse"
               aria-label="CONNEXIONS 26 Official Race Schedule"
             >
               <thead>
@@ -327,7 +454,7 @@ export function AgenticRaceSchedule() {
                     return (
                       <th
                         key={label}
-                        className={`py-4 px-6 transition-colors duration-150 ${
+                        className={`py-4 px-5 lg:px-6 transition-colors duration-150 ${
                           colLit ? 'text-[#FFD100] bg-[#19233B]' : ''
                         }`}
                       >
@@ -396,7 +523,7 @@ export function AgenticRaceSchedule() {
                             : 'shadow-[inset_3px_0_0_transparent]'
                       }`}
                     >
-                      <td className="py-4.5 px-6 text-sm font-medium whitespace-nowrap">
+                      <td className="py-4.5 px-5 lg:px-6 text-sm font-medium whitespace-nowrap">
                         {slot.variant === 'title' ? (
                           <span className="inline-flex items-center gap-2 text-[#E10600] font-mono-tabular text-xs font-semibold tracking-[0.08em]">
                             <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -422,13 +549,13 @@ export function AgenticRaceSchedule() {
                         )}
                       </td>
 
-                      <td className="py-4.5 px-6 text-sm sm:text-[0.95rem] font-bold tracking-[0.04em] text-white whitespace-nowrap font-mono-tabular">
+                      <td className="py-4.5 px-5 lg:px-6 text-sm sm:text-[0.95rem] font-bold tracking-[0.04em] text-white whitespace-nowrap font-mono-tabular">
                         <span className={isBeingBuilt ? 'text-[#FFD100]' : 'text-white'}>
                           {titleText || '··········'}
                         </span>
                       </td>
 
-                      <td className="py-4.5 px-6 whitespace-nowrap">
+                      <td className="py-4.5 px-5 lg:px-6 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-xs sm:text-sm font-mono-tabular transition-colors ${
                             isBeingBuilt
@@ -444,7 +571,7 @@ export function AgenticRaceSchedule() {
                         </span>
                       </td>
 
-                      <td className="py-4.5 px-6 font-mono-tabular text-xs sm:text-sm text-slate-200 whitespace-nowrap">
+                      <td className="py-4.5 px-5 lg:px-6 font-mono-tabular text-xs sm:text-sm text-slate-200 whitespace-nowrap">
                         <span className="inline-flex items-center gap-2">
                           <Clock
                             className={`w-4 h-4 shrink-0 ${

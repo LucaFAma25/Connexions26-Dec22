@@ -131,7 +131,7 @@ export const FEST_CONFIG = {
       {
         category: 'Quiz Round 2',
         eventTitle: 'GRID QUIZ',
-        venue: 'KB Seminar Hall',
+        venue: 'Classroom',
         time: '1:00 PM – 2:00 PM',
         variant: 'default',
       },
