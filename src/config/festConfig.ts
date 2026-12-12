@@ -103,7 +103,7 @@ export const FEST_CONFIG = {
   links: {
     /** Official CONNEXIONS '26 Rulebook PDF (Google Drive) */
     rulebookDriveUrl:
-      'https://drive.google.com/file/d/1mDgk2dq6H7iqQnZG3ph4pkMtuLYZBeC3/view?usp=sharing',
+      'https://drive.google.com/file/d/1DDuIFy3uaw6uXoHueVg__S52KweZJV25/view?usp=sharing',
   },
 
   /**

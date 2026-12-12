@@ -128,7 +128,10 @@ test('festConfig enforces official 8 events, 22 December 2026 date, schedule, co
   assert.equal(isLinkConfigured('//example.com/bad'), false);
   assert.equal(isLinkConfigured('/local/file.pdf'), false);
   assert.equal(isLinkConfigured('https://docs.google.com/forms/d/example'), true);
-  assert.ok(FEST_CONFIG.links.rulebookDriveUrl.startsWith('https://drive.google.com/'));
+  assert.equal(
+    FEST_CONFIG.links.rulebookDriveUrl,
+    'https://drive.google.com/file/d/1DDuIFy3uaw6uXoHueVg__S52KweZJV25/view?usp=sharing',
+  );
   assert.equal(isLinkConfigured(FEST_CONFIG.links.rulebookDriveUrl), true);
 
   // All 8 events have live Google Form registration URLs
