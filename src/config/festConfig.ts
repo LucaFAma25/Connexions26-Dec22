@@ -101,9 +101,9 @@ export const FEST_CONFIG = {
    * External Links
    */
   links: {
-    /** Official CONNEXIONS '26 Rulebook PDF */
+    /** Official CONNEXIONS '26 Rulebook PDF (Google Drive) */
     rulebookDriveUrl:
-      '/assets/aistudio/Connexions26_Cover_Borderless-pages-deleted_5fe7b274.pdf',
+      'https://drive.google.com/file/d/1mDgk2dq6H7iqQnZG3ph4pkMtuLYZBeC3/view?usp=sharing',
   },
 
   /**
@@ -814,6 +814,5 @@ export const FEST_CONFIG = {
 
 export function isLinkConfigured(url: string | undefined | null): boolean {
   if (!url) return false;
-  const trimmed = url.trim();
-  return /^https?:\/\/.+/i.test(trimmed) || /^\/(?!\/).+/.test(trimmed);
+  return /^https?:\/\/.+/i.test(url.trim());
 }
