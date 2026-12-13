@@ -171,6 +171,14 @@ test('festConfig enforces official 8 events, 22 December 2026 date, schedule, co
 
   const debate = FEST_CONFIG.events.find((e) => e.id === 'drivers-duel');
   assert.ok(debate);
+  assert.deepEqual(debate.rules, [
+    'It is a duo event.',
+    'Time allotted: 2 minutes per speaker.',
+    'The topic will be given on the spot with scope for formal & informal topics.',
+    'The judging criteria will be announced on spot by the judge.',
+    'Any form of vulgarity will lead to disqualification.',
+    'The Judge’s decision will be final.',
+  ]);
   assert.equal(
     debate.coordinators.some((c) => c.name === 'Abhijith' || c.contact === '9345625509'),
     false,

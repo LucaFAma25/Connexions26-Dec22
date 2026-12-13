@@ -276,12 +276,12 @@ export const FEST_CONFIG = {
       summary:
         'Lights out, minds on! Enter the debate grid where sharp arguments are your DRS, confidence is your downforce, and every point takes you closer to the podium. Challenge, counter, and defend your position — because in this race, only the strongest argument crosses the finish line!',
       participationFormat: 'Duo Event · 2 minutes per speaker',
-      durationOrRounds: 'Structured On-Spot Debate · 22 December 2026',
+      durationOrRounds: 'On-Spot Debate · 22 December 2026',
       rules: [
         'It is a duo event.',
         'Time allotted: 2 minutes per speaker.',
-        'Participants will engage in structured debate and the topic will be given on the spot.',
-        'Participants are evaluated based on argument strength, rebuttal, effectiveness, presentation style and spontaneity.',
+        'The topic will be given on the spot with scope for formal & informal topics.',
+        'The judging criteria will be announced on spot by the judge.',
         'Any form of vulgarity will lead to disqualification.',
         'The Judge’s decision will be final.',
       ],
